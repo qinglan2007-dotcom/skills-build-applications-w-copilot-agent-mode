@@ -30,20 +30,25 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React components to call the shared `getJson` API client, keep route components focused on presentation, and render accessible loading, empty, success, and error states.
+- Logic tier decision: Keep Express routes thin and implement validation, membership checks, aggregation, and workout selection in `octofitService.ts`.
+- Data tier decision: Use Mongoose schemas for required field validation and ObjectId references, and preserve existing records while seeding stable demo fixtures with upserts.
+- Activity tracking approach: Validate IDs and required values before querying, reject malformed or unknown references with 4xx responses, calculate `points` from `minutes`, and set `occurredAt` when creating an activity.
+- Team management approach: Require a name and mascot, default members to an empty array, validate submitted member ObjectIds, create the team, and update member team references.
+- Leaderboard approach: Aggregate each team's activity points in the service layer, sort highest total first, and assign a 1-based rank.
+- Workout suggestions approach: Find the matching seeded user by email; prefer a workout matching their fitness goal, then a recent activity type, and return the first available workout as a fallback with an explanatory reason.
 
 ## Test plan
 
 Record the commands you run and what each failure means.
 
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
+  - Passed: Mongoose validation and idempotent seed behavior satisfy the data contract.
 - API command: `npm run test:api --prefix octofit-tracker/backend`
+  - Passed: Activity/team routes, leaderboard aggregation, and workout suggestions satisfy the API contract.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
+  - Passed: All four views render API data and accessible loading, empty, and error states.
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
+  - Passed: Backend TypeScript compilation has no errors.
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+  - Passed: React/Vite production build succeeds.
